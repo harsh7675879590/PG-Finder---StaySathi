@@ -70,25 +70,27 @@ def extract_post_call_data(transcript: List[Dict[str, str]], metadata: Dict[str,
             logger.error(f"Post-call LLM extraction failed: {e}. Falling back to heuristic extractor.")
 
     # Heuristic fallback if LLM not present
-    lower_t = formatted_transcript.lower()
-    if "busy" in lower_t or "meeting" in lower_t or "shaam ko" in lower_t:
+    # Extract only user utterances to avoid false-matching assistant greetings
+    user_utterances = " ".join([turn.get("content", "").lower() for turn in transcript if turn.get("role") == "user"])
+
+    if "wrong number" in user_utterances or "galat number" in user_utterances:
+        default_data["call_outcome"] = "wrong_number"
+        default_data["call_summary"] = "Wrong number. Removed from calling list."
+    elif "not interested" in user_utterances or "nahi chahiye" in user_utterances or "already" in user_utterances:
+        default_data["call_outcome"] = "not_interested"
+        default_data["call_summary"] = "Caller indicated they do not need accommodation currently."
+    elif "busy" in user_utterances or "meeting" in user_utterances or "drive" in user_utterances or "driving" in user_utterances:
         default_data["call_outcome"] = "busy_callback"
         default_data["callback_time"] = "Evening / WhatsApp requested"
         default_data["call_summary"] = "Caller was occupied; requested follow up later."
-    elif "wrong number" in lower_t or "galat number" in lower_t:
-        default_data["call_outcome"] = "wrong_number"
-        default_data["call_summary"] = "Wrong number. Removed from calling list."
-    elif "not interested" in lower_t or "nahi chahiye" in lower_t:
-        default_data["call_outcome"] = "not_interested"
-        default_data["call_summary"] = "Caller indicated they do not need accommodation currently."
     else:
         for c in ["gurgaon", "bangalore", "chennai"]:
-            if c in lower_t:
+            if c in user_utterances:
                 default_data["city"] = c.capitalize()
                 break
-        if "single" in lower_t:
+        if "single" in user_utterances:
             default_data["gender_pg_type"] = "Single Room"
-        elif "sharing" in lower_t or "double" in lower_t:
+        elif "sharing" in user_utterances or "double" in user_utterances:
             default_data["gender_pg_type"] = "Sharing"
 
     return default_data

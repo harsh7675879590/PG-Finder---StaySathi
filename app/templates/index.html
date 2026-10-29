@@ -379,7 +379,17 @@
       }
     }
 
+    function stopAgentAudio() {
+      const player = document.getElementById('agent-audio-player');
+      if (player && !player.paused) {
+        player.pause();
+        player.currentTime = 0;
+        console.log('[Barge-in] Interrupted agent audio playback.');
+      }
+    }
+
     async function sendUserTurn() {
+      stopAgentAudio();
       const input = document.getElementById('manual-user-input');
       const text = input.value.trim();
       if (!text || !activeCall) return;
@@ -408,6 +418,7 @@
     }
 
     function toggleMicrophone() {
+      stopAgentAudio();
       if (!recognition) {
         alert('Microphone input is supported on Chrome, Edge, and Safari.');
         return;
