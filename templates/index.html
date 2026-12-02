@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG Finder - StaySathi Voice AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <header class="border-b border-slate-800 bg-slate-900 px-6 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-bold text-white">PG Finder · StaySathi Voice AI</h1>
+      <p class="text-xs text-slate-400">Hinglish / English Lead Qualification Agent</p>
+    </div>
+    <div class="flex items-center gap-3 text-xs">
+      <span id="engine-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+        Engine: Ready
+      </span>
+      <span class="px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300">
+        Voice: hi-IN-SwaraNeural
+      </span>
+    </div>
+  </header>
+
+  <nav class="bg-slate-900 border-b border-slate-800 px-6 flex gap-6 text-sm font-medium">
+    <button onclick="switchTab('simulator')" id="tab-simulator" class="py-3 border-b-2 border-purple-500 text-purple-400">
+      Voice Simulator
+    </button>
+    <button onclick="switchTab('leads')" id="tab-leads" class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+      CRM Leads
+    </button>
+    <button onclick="switchTab('calls')" id="tab-calls" class="py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+      Call History
+    </button>
+  </nav>
+
+  <main class="flex-1 p-6 max-w-7xl mx-auto w-full">
+
+    <!-- TAB 1: VOICE SIMULATOR -->
+    <div id="view-simulator" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+      <!-- Metadata Input -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lead Metadata</h2>
+            <select id="quick-lead-select" onchange="loadSelectedLead(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded px-2 py-1 text-slate-300">
+              <option value="">Load CRM Lead...</option>
+            </select>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Customer Name</label>
+              <input id="meta-name" type="text" placeholder="e.g. Harsh (blank = missing)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Phone Number</label>
+              <input id="meta-phone" type="text" placeholder="+91 98112 34567" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">City</label>
+              <input id="meta-city" type="text" placeholder="Gurgaon / Bangalore / Chennai" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Gender / Room</label>
+              <input id="meta-gender" type="text" placeholder="Male / Female / Single Room" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Budget (INR)</label>
+              <input id="meta-budget" type="text" placeholder="e.g. 15000" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-2 gap-2 text-xs">
+          <button onclick="clearMetadata()" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Clear All</button>
+          <button onclick="presetHappyPath()" class="py-2 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30">Preset Partial</button>
+        </div>
+      </div>
+
+      <!-- Call Console -->
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[620px] overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="call-status-dot" class="w-3 h-3 rounded-full bg-slate-600"></div>
+            <div>
+              <div id="call-status-text" class="text-xs font-semibold text-slate-300">Ready to Dial</div>
+              <div id="call-timer" class="text-[11px] text-slate-500 font-mono">00:00</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-call" onclick="startCall()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium">
+              Start Call
+            </button>
+            <button id="btn-hangup" onclick="endCall()" disabled class="px-4 py-2 rounded-lg bg-rose-600/40 text-slate-400 text-xs font-medium cursor-not-allowed">
+              Hang Up
+            </button>
+          </div>
+        </div>
+
+        <div id="transcript-feed" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-950/50">
+          <div class="text-center text-xs text-slate-500 my-10">
+            Click <strong>Start Call</strong> to begin talking with StaySathi.
+          </div>
+        </div>
+
+        <div class="p-3 border-t border-slate-800 flex items-center gap-2">
+          <button id="btn-mic" onclick="toggleMicrophone()" disabled title="Speak with microphone" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-400 text-xs hover:bg-purple-600 hover:text-white disabled:opacity-40">
+            Mic
+          </button>
+          <input id="manual-user-input" type="text" placeholder="Type caller reply or use Mic..." onkeydown="if(event.key==='Enter') sendUserTurn()" disabled class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 disabled:opacity-50" />
+          <button id="btn-send" onclick="sendUserTurn()" disabled class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium disabled:opacity-40">
+            Send
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Slot Tracker -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Live Slot Extraction</h2>
+        <div id="live-intent" class="mb-3 text-xs px-2.5 py-1.5 rounded bg-slate-800 text-slate-300">
+          Intent: -
+        </div>
+        <dl id="live-slots" class="space-y-2 text-xs flex-1">
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Name</dt><dd id="slot-name" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">City</dt><dd id="slot-city" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Locality</dt><dd id="slot-locality" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Room / Gender</dt><dd id="slot-gender" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Budget</dt><dd id="slot-budget" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Move-in</dt><dd id="slot-movein" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between border-b border-slate-800 pb-1"><dt class="text-slate-400">Duration</dt><dd id="slot-duration" class="text-slate-200">-</dd></div>
+          <div class="flex justify-between pb-1"><dt class="text-slate-400">Callback</dt><dd id="slot-callback" class="text-slate-200">-</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- TAB 2: CRM LEADS -->
+    <div id="view-leads" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-200">PG Finder Inbound Leads</h2>
+        <button onclick="openNewLeadModal()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium">
+          + Add New Lead
+        </button>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-800/60 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="p-4">Name</th>
+              <th class="p-4">Phone</th>
+              <th class="p-4">City</th>
+              <th class="p-4">Gender / Room</th>
+              <th class="p-4">Budget</th>
+              <th class="p-4">Status</th>
+              <th class="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leads-table-body" class="divide-y divide-slate-800 text-slate-300"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: CALL HISTORY -->
+    <div id="view-calls" class="hidden">
+      <h2 class="text-lg font-bold text-slate-200 mb-4">Call History & Extracted CRM Data</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-800/60 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="p-4">ID</th>
+              <th class="p-4">Caller</th>
+              <th class="p-4">Duration</th>
+              <th class="p-4">Outcome</th>
+              <th class="p-4">Summary</th>
+              <th class="p-4">Date</th>
+              <th class="p-4 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody id="calls-table-body" class="divide-y divide-slate-800 text-slate-300"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Add New Lead Modal -->
+  <div id="new-lead-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-6 w-full max-w-md space-y-3 text-xs">
+      <h3 class="text-sm font-bold text-white">Add New PG Finder Lead</h3>
+      <input id="new-lead-name" type="text" placeholder="Customer Name (optional)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+      <input id="new-lead-phone" type="text" placeholder="Phone Number" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+      <input id="new-lead-city" type="text" placeholder="City (Gurgaon / Bangalore / Chennai)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+      <input id="new-lead-gender" type="text" placeholder="Gender / Room Type" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+      <input id="new-lead-budget" type="text" placeholder="Monthly Budget" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeNewLeadModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300">Cancel</button>
+        <button onclick="saveNewLead()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Details Modal -->
+  <div id="call-detail-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-6 w-full max-w-2xl max-h-[85vh] overflow-y-auto space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 id="call-modal-title" class="text-sm font-bold text-white">Call Details</h3>
+        <button onclick="document.getElementById('call-detail-modal').classList.add('hidden')" class="px-3 py-1 rounded bg-slate-800 text-slate-300">Close</button>
+      </div>
+      <div id="call-modal-audio"></div>
+      <div>
+        <h4 class="font-semibold text-slate-400 mb-1">Transcript</h4>
+        <div id="call-modal-transcript" class="space-y-2 bg-slate-950 p-3 rounded-lg border border-slate-800"></div>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-400 mb-1">Extracted CRM JSON</h4>
+        <pre id="call-modal-json" class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-emerald-300 overflow-x-auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <audio id="agent-audio-player" class="hidden"></audio>
+
+  <script>
+    let activeCall = false;
+    let callTimer = null;
+    let callSeconds = 0;
+    let currentMessages = [];
+    let activeLeadId = null;
+    let lastAudioUrl = null;
+    let recognition = null;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SR();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'hi-IN';
+      recognition.onresult = (e) => {
+        document.getElementById('manual-user-input').value = e.results[0][0].transcript;
+        sendUserTurn();
+      };
+      recognition.onend = () => {
+        document.getElementById('btn-mic').classList.remove('bg-rose-600', 'text-white');
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getMetadataFromInputs() {
+      return {
+        customer_name: document.getElementById('meta-name').value.trim() || null,
+        phone_number: document.getElementById('meta-phone').value.trim() || null,
+        city: document.getElementById('meta-city').value.trim() || null,
+        gender: document.getElementById('meta-gender').value.trim() || null,
+        budget: document.getElementById('meta-budget').value.trim() || null,
+      };
+    }
+
+    function updateSlotPanel(slots, intent, confidence) {
+      if (intent) {
+        document.getElementById('live-intent').textContent = `Intent: ${intent} (${Math.round((confidence || 0) * 100)}%)`;
+      }
+      if (!slots) return;
+      document.getElementById('slot-name').textContent = slots.caller_name || '-';
+      document.getElementById('slot-city').textContent = slots.city || '-';
+      document.getElementById('slot-locality').textContent = slots.preferred_locality || '-';
+      document.getElementById('slot-gender').textContent = slots.gender_pg_type || '-';
+      document.getElementById('slot-budget').textContent = slots.monthly_budget || '-';
+      document.getElementById('slot-movein').textContent = slots.move_in_date || '-';
+      document.getElementById('slot-duration').textContent = slots.stay_duration || '-';
+      document.getElementById('slot-callback').textContent = slots.callback_time || '-';
+    }
+
+    function switchTab(tab) {
+      ['simulator', 'leads', 'calls'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('border-purple-500', t === tab);
+        btn.classList.toggle('text-purple-400', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'leads') fetchLeads();
+      if (tab === 'calls') fetchCalls();
+    }
+
+    async function fetchLeads() {
+      const res = await fetch('/api/leads');
+      const data = await res.json();
+      const tbody = document.getElementById('leads-table-body');
+      const select = document.getElementById('quick-lead-select');
+      tbody.innerHTML = '';
+      select.innerHTML = '<option value="">Load CRM Lead...</option>';
+
+      data.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = `${l.customer_name || 'No Name'} (${l.city || 'No City'})`;
+        select.appendChild(opt);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40';
+        tr.innerHTML = `
+          <td class="p-4 font-semibold text-slate-100">${escapeHtml(l.customer_name) || '<em class="text-slate-500">Missing</em>'}</td>
+          <td class="p-4 text-slate-400">${escapeHtml(l.phone_number) || '-'}</td>
+          <td class="p-4">${escapeHtml(l.city) || '<span class="text-amber-400">Missing</span>'}</td>
+          <td class="p-4">${escapeHtml(l.gender) || '-'}</td>
+          <td class="p-4">${l.budget ? 'INR ' + escapeHtml(l.budget) : '<span class="text-amber-400">Missing</span>'}</td>
+          <td class="p-4"><span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-purple-300">${escapeHtml(l.status)}</span></td>
+          <td class="p-4 text-right space-x-2">
+            <button onclick="launchLeadCall(${l.id})" class="px-3 py-1 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 rounded border border-purple-500/30">Call</button>
+            <button onclick="deleteLead(${l.id})" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadSelectedLead(leadId) {
+      if (!leadId) return;
+      activeLeadId = Number(leadId);
+      const res = await fetch('/api/leads');
+      const leads = await res.json();
+      const lead = leads.find(l => l.id === activeLeadId);
+      if (lead) {
+        document.getElementById('meta-name').value = lead.customer_name || '';
+        document.getElementById('meta-phone').value = lead.phone_number || '';
+        document.getElementById('meta-city').value = lead.city || '';
+        document.getElementById('meta-gender').value = lead.gender || '';
+        document.getElementById('meta-budget').value = lead.budget || '';
+      }
+    }
+
+    async function launchLeadCall(leadId) {
+      switchTab('simulator');
+      await loadSelectedLead(leadId);
+      startCall();
+    }
+
+    function openNewLeadModal() {
+      document.getElementById('new-lead-modal').classList.remove('hidden');
+    }
+    function closeNewLeadModal() {
+      document.getElementById('new-lead-modal').classList.add('hidden');
+    }
+    async function saveNewLead() {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          customer_name: document.getElementById('new-lead-name').value,
+          phone_number: document.getElementById('new-lead-phone').value,
+          city: document.getElementById('new-lead-city').value,
+          gender: document.getElementById('new-lead-gender').value,
+          budget: document.getElementById('new-lead-budget').value,
+        }),
+      });
+      closeNewLeadModal();
+      fetchLeads();
+    }
+    async function deleteLead(leadId) {
+      await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+      fetchLeads();
+    }
+
+    function presetHappyPath() {
+      activeLeadId = null;
+      document.getElementById('meta-name').value = 'Harsh';
+      document.getElementById('meta-phone').value = '+91 98112 34567';
+      document.getElementById('meta-city').value = 'Gurgaon';
+      document.getElementById('meta-gender').value = '';
+      document.getElementById('meta-budget').value = '';
+    }
+
+    function clearMetadata() {
+      activeLeadId = null;
+      ['meta-name', 'meta-phone', 'meta-city', 'meta-gender', 'meta-budget'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    function stopAgentAudio() {
+      const player = document.getElementById('agent-audio-player');
+      if (player && !player.paused) {
+        player.pause();
+        player.currentTime = 0;
+      }
+    }
+
+    function playAudio(url) {
+      if (!url) return;
+      lastAudioUrl = url;
+      const player = document.getElementById('agent-audio-player');
+      player.src = url;
+      player.play().catch(() => {});
+    }
+
+    function appendMessage(sender, text, isAgent) {
+      const feed = document.getElementById('transcript-feed');
+      const wrap = document.createElement('div');
+      wrap.className = `flex ${isAgent ? 'justify-start' : 'justify-end'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = `max-w-[80%] rounded-xl p-3 text-xs ${
+        isAgent ? 'bg-slate-800 text-purple-100 border border-slate-700' : 'bg-purple-600 text-white'
+      }`;
+      const label = document.createElement('div');
+      label.className = 'font-semibold text-[10px] mb-1 opacity-75';
+      label.textContent = sender;
+      const body = document.createElement('div');
+      body.textContent = text;
+
+      bubble.appendChild(label);
+      bubble.appendChild(body);
+      wrap.appendChild(bubble);
+      feed.appendChild(wrap);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function startCall() {
+      stopAgentAudio();
+      const meta = getMetadataFromInputs();
+      document.getElementById('transcript-feed').innerHTML = '';
+      updateSlotPanel({
+        caller_name: meta.customer_name,
+        city: meta.city,
+        gender_pg_type: meta.gender,
+        monthly_budget: meta.budget,
+      }, 'greeting', 1);
+
+      callSeconds = 0;
+      clearInterval(callTimer);
+      callTimer = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('call-timer').textContent = `${m}:${s}`;
+      }, 1000);
+
+      document.getElementById('btn-call').disabled = true;
+      document.getElementById('btn-hangup').disabled = false;
+      document.getElementById('btn-hangup').className = 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium';
+      document.getElementById('call-status-dot').className = 'w-3 h-3 rounded-full bg-emerald-400';
+      document.getElementById('call-status-text').textContent = 'Connected';
+
+      const res = await fetch('/api/voice/initiate', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ lead_id: activeLeadId, ...meta }),
+      });
+      const data = await res.json();
+      currentMessages = data.messages;
+      activeCall = true;
+      appendMessage('StaySathi', data.first_message, true);
+      playAudio(data.audio_url);
+
+      document.getElementById('manual-user-input').disabled = false;
+      document.getElementById('btn-mic').disabled = false;
+      document.getElementById('btn-send').disabled = false;
+      document.getElementById('manual-user-input').focus();
+    }
+
+    async function sendUserTurn() {
+      stopAgentAudio();
+      const input = document.getElementById('manual-user-input');
+      const text = input.value.trim();
+      if (!text || !activeCall) return;
+
+      input.value = '';
+      appendMessage('Caller', text, false);
+      currentMessages.push({ role: 'user', content: text });
+
+      const res = await fetch('/api/voice/turn', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ messages: currentMessages, metadata: getMetadataFromInputs() }),
+      });
+      const data = await res.json();
+      document.getElementById('engine-badge').textContent = `Engine: ${data.engine}`;
+      updateSlotPanel(data.slots, data.intent, data.confidence);
+
+      currentMessages.push({ role: 'assistant', content: data.reply });
+      appendMessage('StaySathi', data.reply, true);
+      playAudio(data.audio_url);
+
+      if (data.should_end) {
+        setTimeout(() => endCall(), 1500);
+      }
+    }
+
+    function toggleMicrophone() {
+      stopAgentAudio();
+      if (!recognition) {
+        alert('Speech recognition works in Chrome / Edge.');
+        return;
+      }
+      document.getElementById('btn-mic').classList.add('bg-rose-600', 'text-white');
+      recognition.start();
+    }
+
+    async function endCall() {
+      if (!activeCall) return;
+      activeCall = false;
+      clearInterval(callTimer);
+
+      document.getElementById('manual-user-input').disabled = true;
+      document.getElementById('btn-mic').disabled = true;
+      document.getElementById('btn-send').disabled = true;
+      document.getElementById('btn-hangup').disabled = true;
+      document.getElementById('btn-hangup').className = 'px-4 py-2 rounded-lg bg-rose-600/40 text-slate-400 text-xs font-medium cursor-not-allowed';
+      document.getElementById('btn-call').disabled = false;
+      document.getElementById('call-status-dot').className = 'w-3 h-3 rounded-full bg-slate-600';
+      document.getElementById('call-status-text').textContent = 'Saving CRM data...';
+
+      const res = await fetch('/api/voice/complete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          lead_id: activeLeadId,
+          transcript: currentMessages,
+          duration_seconds: callSeconds,
+          metadata: getMetadataFromInputs(),
+          audio_path: lastAudioUrl,
+        }),
+      });
+      const data = await res.json();
+      document.getElementById('call-status-text').textContent = `Saved (${data.outcome})`;
+      appendMessage('CRM System', data.extracted_data.call_summary, true);
+    }
+
+    async function fetchCalls() {
+      const res = await fetch('/api/calls');
+      const data = await res.json();
+      const tbody = document.getElementById('calls-table-body');
+      tbody.innerHTML = '';
+
+      data.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40';
+        tr.innerHTML = `
+          <td class="p-4 font-mono text-purple-400">#${c.id}</td>
+          <td class="p-4 font-semibold text-slate-100">${escapeHtml(c.lead_name)}</td>
+          <td class="p-4">${c.duration_seconds}s</td>
+          <td class="p-4"><span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-300">${escapeHtml(c.call_outcome)}</span></td>
+          <td class="p-4 text-slate-300 max-w-xs truncate">${escapeHtml(c.extracted_data.call_summary || '-')}</td>
+          <td class="p-4 text-slate-500">${escapeHtml(c.created_at)}</td>
+          <td class="p-4 text-right">
+            <button onclick="viewCallDetails(${c.id})" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700">Inspect</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function viewCallDetails(callId) {
+      const res = await fetch(`/api/calls/${callId}`);
+      const data = await res.json();
+      document.getElementById('call-modal-title').textContent = `Call #${callId} (${data.call_outcome})`;
+      document.getElementById('call-modal-audio').innerHTML = data.audio_path
+        ? `<audio controls src="${escapeHtml(data.audio_path)}" class="w-full"></audio>`
+        : '<p class="text-slate-500">No audio file stored.</p>';
+
+      const tBox = document.getElementById('call-modal-transcript');
+      tBox.innerHTML = '';
+      data.transcript.forEach(t => {
+        const p = document.createElement('div');
+        p.innerHTML = `<strong class="${t.role === 'assistant' ? 'text-purple-400' : 'text-emerald-400'}">${escapeHtml(t.role)}:</strong> `;
+        const span = document.createElement('span');
+        span.textContent = t.content;
+        p.appendChild(span);
+        tBox.appendChild(p);
+      });
+
+      document.getElementById('call-modal-json').textContent = JSON.stringify(data.extracted_data, null, 2);
+      document.getElementById('call-detail-modal').classList.remove('hidden');
+    }
+
+    fetchLeads();
+  </script>
+</body>
+</html>

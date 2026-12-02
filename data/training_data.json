@@ -20,7 +20,11 @@
       "theek hai puchiye",
       "yes that is correct",
       "haan wahi search kiya tha",
-      "ji haan baat ho sakti hai"
+      "ji haan baat ho sakti hai",
+      "yes sure",
+      "haan haan boliye",
+      "yes i am harsh",
+      "haanji puchiye"
     ],
     "busy": [
       "abhi busy hoon",
@@ -40,7 +44,9 @@
       "abhi class mein hoon",
       "can you call me tomorrow",
       "not a good time right now",
-      "abhi kaam mein hoon shaam ko baat hogi"
+      "abhi kaam mein hoon shaam ko baat hogi",
+      "call me after 6 pm",
+      "whatsapp pe bhej do abhi busy hoon"
     ],
     "wrong_number": [
       "wrong number",
@@ -55,7 +61,11 @@
       "nahi main wo nahi bol raha",
       "ye mera number nahi hai kisi aur ko milaya hai",
       "sorry wrong number",
-      "yahan is naam ka koi nahi hai"
+      "yahan is naam ka koi nahi hai",
+      "galat number hai bhai",
+      "no one by that name here",
+      "wrong number please check",
+      "main aman nahi hoon galat number hai"
     ],
     "not_interested": [
       "not interested",
@@ -72,7 +82,10 @@
       "thank you but not interested anymore",
       "already booked somewhere else",
       "ho gaya hai mera stay arrange",
-      "zaroorat nahi hai ab"
+      "zaroorat nahi hai ab",
+      "mujhe ab pg nahi chahiye already flat mil gaya",
+      "i am not looking anymore",
+      "no need anymore thanks"
     ],
     "bot_question": [
       "are you a bot",
@@ -86,7 +99,11 @@
       "human baat kar rahi hai ya bot",
       "are you human or ai",
       "aap bot ho kya",
-      "ye computer bol raha hai kya"
+      "ye computer bol raha hai kya",
+      "am i talking to an ai",
+      "are you a real person or bot",
+      "kya aap machine ho",
+      "ye ai voice hai kya"
     ],
     "faq_question": [
       "security deposit kitna hota hai",
@@ -101,7 +118,10 @@
       "what is the security deposit",
       "can you share property photos first",
       "ac room milega kya aur charges kya hain",
-      "lock in period hai kya"
+      "lock in period hai kya",
+      "washing machine aur fridge milega",
+      "timing restriction hoti hai kya",
+      "kitna deposit dena padega"
     ],
     "correction": [
       "gurgaon nahi bangalore chahiye",
@@ -115,7 +135,11 @@
       "change my city to chennai",
       "budget thoda kam hai 10 hazaar tak",
       "nahi female nahi boys pg chahiye",
-      "galat likha hai bangalore mein chahiye"
+      "galat likha hai bangalore mein chahiye",
+      "actually not chennai i want gurgaon",
+      "bangalore nahi chennai shift ho raha hoon",
+      "change budget to 14000",
+      "double nahi single room chahiye"
     ],
     "provide_info": [
       "mera naam aman hai",
@@ -137,7 +161,11 @@
       "my name is rohan verma",
       "around 6 mahine ka stay rahega",
       "next month ki first date ko shift karunga",
-      "triple sharing chalega budget 8000"
+      "triple sharing chalega budget 8000",
+      "aman",
+      "15000",
+      "1st december",
+      "6 months"
     ],
     "goodbye": [
       "thank you bye",
@@ -148,7 +176,11 @@
       "thanks staysathi bye",
       "ok thank you so much",
       "chalo theek hai bye",
-      "alright thanks goodbye"
+      "alright thanks goodbye",
+      "bye take care",
+      "ok bye",
+      "thank you very much bye",
+      "shukriya bye"
     ]
   }
 }

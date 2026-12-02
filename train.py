@@ -35,7 +35,7 @@ def build_pipeline() -> Pipeline:
     return Pipeline(
         [
             ("features", features),
-            ("clf", LogisticRegression(C=3.0, max_iter=1000, class_weight="balanced")),
+            ("clf", LogisticRegression(C=8.0, max_iter=1000, class_weight="balanced")),
         ]
     )
 
