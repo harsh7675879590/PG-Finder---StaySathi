@@ -2,7 +2,6 @@
 
 import logging
 import os
-import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -37,11 +36,11 @@ class StaySathiAgent:
 
         if groq_key:
             try:
-                from groq import Groq
+                from openai import OpenAI
 
                 self.provider = "groq"
                 self.model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
-                return Groq(api_key=groq_key)
+                return OpenAI(api_key=groq_key, base_url="https://api.groq.com/openai/v1")
             except Exception as e:
                 logger.warning(f"Groq init failed: {e}")
 
