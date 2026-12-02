@@ -23,6 +23,10 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
 class Lead(Base):
     __tablename__ = "leads"
 
@@ -33,7 +37,7 @@ class Lead(Base):
     gender = Column(String(30), nullable=True)
     budget = Column(String(50), nullable=True)
     status = Column(String(30), default="NEW")  # NEW, QUALIFIED, CALLBACK, NOT_INTERESTED, WRONG_NUMBER
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     calls = relationship("CallRecord", back_populates="lead", cascade="all, delete-orphan")
 
@@ -48,7 +52,7 @@ class CallRecord(Base):
     audio_path = Column(String(255), nullable=True)
     call_outcome = Column(String(50), default="PENDING")
     extracted_data_json = Column(Text, default="{}")
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     lead = relationship("Lead", back_populates="calls")
 
